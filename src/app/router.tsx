@@ -1,6 +1,7 @@
 import { IS_PREVIEW } from '@/lib/config';
-import { createBrowserRouter, createHashRouter } from 'react-router';
+import { createBrowserRouter, createMemoryRouter } from 'react-router';
 import { routes } from './routes';
 
-// The hosted preview is a single static page, so it routes with the URL hash.
-export const router = IS_PREVIEW ? createHashRouter(routes) : createBrowserRouter(routes);
+// The hosted preview runs in a sandboxed frame that does not own its URL,
+// so it keeps the current page in memory instead of the address bar.
+export const router = IS_PREVIEW ? createMemoryRouter(routes) : createBrowserRouter(routes);

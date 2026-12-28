@@ -15,6 +15,36 @@ const SessionSchema = z.object({
 
 export type Session = z.infer<typeof SessionSchema>;
 
+/**
+ * localStorage can be missing or throw (private mode, sandboxed frames).
+ * Then the session lives in memory for this page only.
+ */
+const memory = new Map<string, string>();
+const storage = {
+  get(key: string): string | null {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return memory.get(key) ?? null;
+    }
+  },
+  set(key: string, value: string) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      memory.set(key, value);
+    }
+  },
+  remove(key: string) {
+    memory.delete(key);
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // nothing else to clear
+    }
+  },
+};
+
 type Listener = (session: Session | null) => void;
 const listeners = new Set<Listener>();
 
@@ -24,7 +54,7 @@ function notify(session: Session | null) {
 
 export const sessionStore = {
   read(): Session | null {
-    const raw = localStorage.getItem(SESSION_KEY);
+    const raw = storage.get(SESSION_KEY);
     if (raw === null) return null;
     try {
       const parsed = SessionSchema.safeParse(JSON.parse(raw));
@@ -32,17 +62,17 @@ export const sessionStore = {
     } catch {
       // fall through: unreadable JSON
     }
-    localStorage.removeItem(SESSION_KEY);
+    storage.remove(SESSION_KEY);
     return null;
   },
 
   write(session: Session): void {
-    localStorage.setItem(SESSION_KEY, JSON.stringify(SessionSchema.parse(session)));
+    storage.set(SESSION_KEY, JSON.stringify(SessionSchema.parse(session)));
     notify(session);
   },
 
   clear(): void {
-    localStorage.removeItem(SESSION_KEY);
+    storage.remove(SESSION_KEY);
     notify(null);
   },
 

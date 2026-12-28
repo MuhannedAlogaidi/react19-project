@@ -30,3 +30,18 @@ describe('sessionStore', () => {
     expect(listener.mock.calls).toEqual([[session], [null]]);
   });
 });
+
+describe('sessionStore without localStorage', () => {
+  it('keeps the session in memory when storage throws', () => {
+    const fail = () => {
+      throw new DOMException('blocked', 'SecurityError');
+    };
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(fail);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(fail);
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(fail);
+    sessionStore.write(session);
+    expect(sessionStore.read()).toEqual(session);
+    sessionStore.clear();
+    expect(sessionStore.read()).toBeNull();
+  });
+});
