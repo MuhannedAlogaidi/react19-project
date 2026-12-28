@@ -1,17 +1,24 @@
-import { apiClient } from '@/lib/api';
-import { AuthResponse } from '@/types';
-import { LoginCredentials, RegisterData } from './types';
+import { api } from '@/lib/api';
+import {
+  AuthResponseSchema,
+  type Credentials,
+  MeResponseSchema,
+  OkResponseSchema,
+} from './schemas';
 
 export const authApi = {
-  login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
-    return apiClient.post<AuthResponse>('/auth/login', credentials);
-  },
+  login: (credentials: Credentials) =>
+    api.request('/api/auth/login', {
+      method: 'POST',
+      body: credentials,
+      schema: AuthResponseSchema,
+    }),
 
-  register: async (data: RegisterData): Promise<AuthResponse> => {
-    return apiClient.post<AuthResponse>('/auth/register', data);
-  },
+  me: (signal?: AbortSignal) =>
+    api.request(
+      '/api/auth/me',
+      signal ? { schema: MeResponseSchema, signal } : { schema: MeResponseSchema },
+    ),
 
-  logout: async (): Promise<void> => {
-    return apiClient.post<void>('/auth/logout');
-  },
+  logout: () => api.request('/api/auth/logout', { method: 'POST', schema: OkResponseSchema }),
 };

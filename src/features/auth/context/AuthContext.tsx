@@ -1,58 +1,60 @@
-import { createContext, useContext, useState, ReactNode } from 'react';
-import { useUserStore } from '@/store/useUserStore';
+import { sessionStore } from '@/lib/session';
+import {
+  type ReactNode,
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+} from 'react';
 import { authApi } from '../api';
-import { LoginCredentials } from '../types';
+import type { Credentials } from '../schemas';
+import { type AuthState, authReducer, initAuthState } from './authReducer';
 
 interface AuthContextValue {
-  isLoading: boolean;
-  error: string | null;
-  login: (credentials: LoginCredentials) => Promise<void>;
+  state: AuthState;
+  login: (credentials: Credentials) => Promise<void>;
   logout: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const { setUser, clearUser } = useUserStore();
+  const [state, dispatch] = useReducer(authReducer, null, () => initAuthState(sessionStore.read()));
 
-  const login = async (credentials: LoginCredentials) => {
-    setIsLoading(true);
-    setError(null);
+  // The session store is the source of truth that route loaders also read.
+  // Any change (login, logout, a 401 from the API) is mirrored into React state.
+  useEffect(
+    () =>
+      sessionStore.subscribe((session) =>
+        dispatch(session ? { type: 'signed-in', session } : { type: 'signed-out' }),
+      ),
+    [],
+  );
 
-    try {
-      const response = await authApi.login(credentials);
-      setUser(response.user, response.token);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Login failed';
-      setError(message);
-      throw error;
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const login = useCallback(async (credentials: Credentials) => {
+    const session = await authApi.login(credentials);
+    sessionStore.write(session);
+  }, []);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
       await authApi.logout();
-      clearUser();
-    } catch (error) {
-      console.error('Logout failed:', error);
+    } catch {
+      // The server call can fail (offline, expired token). The local session
+      // is cleared anyway, so the user is never stuck signed in.
+    } finally {
+      sessionStore.clear();
     }
-  };
+  }, []);
 
-  return (
-    <AuthContext.Provider value={{ isLoading, error, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  const value = useMemo(() => ({ state, login, logout }), [state, login, logout]);
+  return <AuthContext value={value}>{children}</AuthContext>;
 }
 
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
-  }
+export function useAuth(): AuthContextValue {
+  const context = use(AuthContext);
+  if (!context) throw new Error('useAuth must be used inside <AuthProvider>.');
   return context;
 }

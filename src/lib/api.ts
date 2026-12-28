@@ -1,68 +1,17 @@
-import { API_BASE_URL, STORAGE_KEYS } from '@/utils/constants';
+import { API_ORIGIN, IS_PREVIEW, MOCK_ORIGIN } from './config';
+import { createHttpClient } from './http';
+import { sessionStore } from './session';
 
-interface FetchConfig {
-  method?: string;
-  headers?: Record<string, string>;
-  body?: string;
-}
+// The preview build answers from the in-page mock API. The import sits behind
+// a build-time flag, so production bundles never include the mock code.
+const transport = IS_PREVIEW
+  ? async (request: Request) => (await import('@/mocks/mockFetch')).mockFetch(request)
+  : (request: Request) => fetch(request);
 
-class ApiClient {
-  private baseURL: string;
-
-  constructor(baseURL: string) {
-    this.baseURL = baseURL;
-  }
-
-  private async request<T>(
-    endpoint: string,
-    options?: FetchConfig
-  ): Promise<T> {
-    const token = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
-
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-      ...(options?.headers || {}),
-    };
-
-    const config: FetchConfig = {
-      method: options?.method || 'GET',
-      headers,
-      ...(options?.body && { body: options.body }),
-    };
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const response = await fetch(`${this.baseURL}${endpoint}`, config as any);
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || 'An error occurred');
-    }
-
-    return response.json();
-  }
-
-  async get<T>(endpoint: string): Promise<T> {
-    return this.request<T>(endpoint, { method: 'GET' });
-  }
-
-  async post<T>(endpoint: string, data?: unknown): Promise<T> {
-    return this.request<T>(endpoint, {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async put<T>(endpoint: string, data?: unknown): Promise<T> {
-    return this.request<T>(endpoint, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async delete<T>(endpoint: string): Promise<T> {
-    return this.request<T>(endpoint, { method: 'DELETE' });
-  }
-}
-
-export const apiClient = new ApiClient(API_BASE_URL);
+/** The app's single HTTP client. */
+export const api = createHttpClient({
+  origin: IS_PREVIEW ? MOCK_ORIGIN : API_ORIGIN,
+  fetch: transport,
+  getToken: () => sessionStore.read()?.token ?? null,
+  onUnauthorized: () => sessionStore.clear(),
+});
