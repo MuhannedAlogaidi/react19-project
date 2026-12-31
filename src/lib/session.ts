@@ -1,5 +1,6 @@
 import { UserSchema } from '@/features/auth/schemas';
 import { z } from 'zod';
+import { storage } from './storage';
 
 /**
  * The signed-in session lives under ONE storage key, so the token and the user
@@ -14,36 +15,6 @@ const SessionSchema = z.object({
 });
 
 export type Session = z.infer<typeof SessionSchema>;
-
-/**
- * localStorage can be missing or throw (private mode, sandboxed frames).
- * Then the session lives in memory for this page only.
- */
-const memory = new Map<string, string>();
-const storage = {
-  get(key: string): string | null {
-    try {
-      return localStorage.getItem(key);
-    } catch {
-      return memory.get(key) ?? null;
-    }
-  },
-  set(key: string, value: string) {
-    try {
-      localStorage.setItem(key, value);
-    } catch {
-      memory.set(key, value);
-    }
-  },
-  remove(key: string) {
-    memory.delete(key);
-    try {
-      localStorage.removeItem(key);
-    } catch {
-      // nothing else to clear
-    }
-  },
-};
 
 type Listener = (session: Session | null) => void;
 const listeners = new Set<Listener>();

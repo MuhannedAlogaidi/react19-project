@@ -15,6 +15,8 @@ import { type AuthState, authReducer, initAuthState } from './authReducer';
 interface AuthContextValue {
   state: AuthState;
   login: (credentials: Credentials) => Promise<void>;
+  register: (input: { name: string; email: string; password: string }) => Promise<void>;
+  updateProfile: (input: { name: string }) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -38,6 +40,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     sessionStore.write(session);
   }, []);
 
+  const register = useCallback(async (input: { name: string; email: string; password: string }) => {
+    sessionStore.write(await authApi.register(input));
+  }, []);
+
+  const updateProfile = useCallback(async (input: { name: string }) => {
+    const { user } = await authApi.updateProfile(input);
+    const session = sessionStore.read();
+    if (session) sessionStore.write({ token: session.token, user });
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
@@ -49,7 +61,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const value = useMemo(() => ({ state, login, logout }), [state, login, logout]);
+  const value = useMemo(
+    () => ({ state, login, register, updateProfile, logout }),
+    [state, login, register, updateProfile, logout],
+  );
   return <AuthContext value={value}>{children}</AuthContext>;
 }
 

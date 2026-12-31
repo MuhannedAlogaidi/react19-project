@@ -4,7 +4,7 @@ import { safeRedirectTarget } from '@/features/auth/loaders';
 import { IS_PREVIEW } from '@/lib/config';
 import { DEMO_PASSWORD, DEMO_USER } from '@/mocks/data';
 import { useEffect, useRef } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -27,6 +27,9 @@ export function LoginPage() {
         onSubmit={login}
         onSuccess={() => navigate(safeRedirectTarget(params.get('redirectTo')), { replace: true })}
       />
+      <p className="hint">
+        New here? <Link to={`/register?${params}`}>Create an account</Link>
+      </p>
     </section>
   );
 }

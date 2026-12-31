@@ -1,4 +1,5 @@
 import { AuthProvider } from '@/features/auth/context/AuthContext';
+import { CartProvider } from '@/features/cart/CartContext';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
@@ -19,7 +20,9 @@ async function start() {
   createRoot(container).render(
     <StrictMode>
       <AuthProvider>
-        <RouterProvider router={router} />
+        <CartProvider>
+          <RouterProvider router={router} />
+        </CartProvider>
       </AuthProvider>
     </StrictMode>,
   );

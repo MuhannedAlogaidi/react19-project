@@ -1,21 +1,26 @@
-import { useAuth } from '@/features/auth/context/AuthContext';
-import { Link } from 'react-router';
+import { ProductCard } from '@/features/products/components/ProductCard';
+import type { featuredLoader } from '@/features/products/loaders';
+import { Link, useLoaderData } from 'react-router';
 
 export function HomePage() {
-  const { state } = useAuth();
+  const { featured } = useLoaderData<typeof featuredLoader>();
   return (
-    <section className="page" aria-labelledby="home-title">
-      <h1 id="home-title">Welcome</h1>
-      <p>This is the V1 foundation. Pages and styles come next.</p>
-      {state.status === 'signed-in' ? (
-        <Link to="/dashboard" className="button button--primary">
-          Open dashboard
+    <>
+      <section className="hero" aria-labelledby="home-title">
+        <h1 id="home-title">Good tools for your desk and day</h1>
+        <p>Lamps, notebooks, audio and bags, picked to last. Free delivery on every order.</p>
+        <Link to="/products" className="button button--primary">
+          Browse all products
         </Link>
-      ) : (
-        <Link to="/login" className="button button--primary">
-          Sign in
-        </Link>
-      )}
-    </section>
+      </section>
+      <section aria-labelledby="featured-title">
+        <h2 id="featured-title">Featured</h2>
+        <div className="grid">
+          {featured.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </section>
+    </>
   );
 }

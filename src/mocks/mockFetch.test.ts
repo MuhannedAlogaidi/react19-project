@@ -34,3 +34,22 @@ describe('mockFetch (preview build transport)', () => {
     expect(me.status).toBe(401);
   });
 });
+
+describe('mock API data', () => {
+  it('keeps orders and new users across a reload', async () => {
+    const { db, persist } = await import('./db');
+    db.orders.push({
+      id: 'o_saved',
+      userId: 'u_1',
+      createdAt: new Date().toISOString(),
+      status: 'placed',
+      items: [],
+      shipping: { fullName: 'A', address: 'B', city: 'C', postalCode: '123' },
+      totalCents: 0,
+    });
+    persist();
+    vi.resetModules();
+    const fresh = await import('./db');
+    expect(fresh.db.orders.map((o) => o.id)).toContain('o_saved');
+  });
+});

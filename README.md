@@ -18,6 +18,21 @@ V1 rebuilt from scratch on `main`. The previous code is kept unchanged on the `a
 
 State uses only `useState`, `useReducer` and `useContext`. Forms use React 19 `useActionState`, the custom rules in `src/lib/validation.ts` and `useImperativeHandle`. No Tailwind, Zustand, TanStack Query or form library.
 
+## Pages (V1)
+
+| Page | Address | Notes |
+| --- | --- | --- |
+| Home | `/` | Featured products |
+| Products | `/products` | Search and category filter in the URL |
+| Product | `/products/:id` | Quantity, stock badge, add to cart |
+| Cart | `/cart` | Change quantity, remove, empty; saved in the browser |
+| Checkout | `/checkout` | Signed in only; delivery form, pay on delivery |
+| Orders | `/orders`, `/orders/:id` | Signed in only; confirmation after checkout |
+| Account | `/account` | Signed in only; edit name |
+| Sign in, Create account | `/login`, `/register` | Return to the page you came from |
+
+Every page has its empty, loading, error and not found states.
+
 ## Structure
 
 ```
@@ -26,10 +41,14 @@ src/
   components/   shared UI (TextField)
   features/
     auth/       API calls, Zod schemas, loaders, AuthContext (useReducer), LoginForm
+    account/    RegisterForm, ProfileForm
+    cart/       CartContext (useReducer), saved in localStorage
+    orders/     orders API, loaders, CheckoutForm
+    products/   products API, loaders, ProductCard
   lib/          http client, session storage, config, form validation
   mocks/        MSW handlers and demo data
-  pages/        Home, Login, Dashboard, Not found
-  styles/       placeholder light styles (replaced by the project's HTML styles)
+  pages/        one file per page
+  styles/       light styles (kept from the foundation preview)
 tests/          test setup, MSW server, app render helper
 docker/         nginx.conf
 ```
@@ -45,7 +64,7 @@ Biome lint and format, TypeScript, Vitest with an 80% coverage minimum, producti
 
 ## Mock API
 
-The demo account is `demo@example.com` / `password123`. In development MSW runs as a service worker. The hosted preview (`npm run build:preview`) answers from the same MSW handlers inside the page and uses hash routing.
+The demo account is `demo@example.com` / `password123`. Other accounts can be created on the register page. In development MSW runs as a service worker. The hosted preview (`npm run build:preview`) answers from the same MSW handlers inside the page and uses hash routing.
 
 ## Branches
 

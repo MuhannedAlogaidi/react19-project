@@ -45,7 +45,7 @@ export async function sessionLoader() {
 
 export function safeRedirectTarget(value: string | null): string {
   // Only paths inside this app, never another site.
-  return value?.startsWith('/') && !value.startsWith('//') ? value : '/dashboard';
+  return value?.startsWith('/') && !value.startsWith('//') ? value : '/account';
 }
 
 export async function requireAuth({ request }: LoaderFunctionArgs) {
