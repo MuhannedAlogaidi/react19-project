@@ -1,10 +1,10 @@
 import { useAuth } from '@/features/auth/context/AuthContext';
-import { useCart } from '@/features/cart/CartContext';
+import { useCartCount } from '@/features/cart/cartStore';
 import { NavLink, Outlet, useNavigate, useNavigation } from 'react-router';
 
 export function RootLayout() {
   const { state, logout } = useAuth();
-  const { count } = useCart();
+  const count = useCartCount();
   const navigate = useNavigate();
   const navigation = useNavigation();
   const loading = navigation.state === 'loading';

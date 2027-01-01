@@ -1,5 +1,4 @@
 import { AuthProvider } from '@/features/auth/context/AuthContext';
-import { CartProvider } from '@/features/cart/CartContext';
 import { orderKeys } from '@/features/orders/queries';
 import { sessionStore } from '@/lib/session';
 import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -30,9 +29,7 @@ export function AppProviders({
   useDropOrdersOnAccountChange(queryClient);
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <CartProvider>{children}</CartProvider>
-      </AuthProvider>
+      <AuthProvider>{children}</AuthProvider>
     </QueryClientProvider>
   );
 }

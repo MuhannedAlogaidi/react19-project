@@ -1,4 +1,4 @@
-import { useCart } from '@/features/cart/CartContext';
+import { useCartActions, useCartQuantity } from '@/features/cart/cartStore';
 import { ProductArt } from '@/features/products/components/ProductArt';
 import { StockBadge } from '@/features/products/components/StockBadge';
 import type { productLoader } from '@/features/products/loaders';
@@ -11,25 +11,24 @@ import { Link, useLoaderData } from 'react-router';
 export function ProductPage() {
   const { productId } = useLoaderData<ReturnType<typeof productLoader>>();
   const { product } = useSuspenseQuery(productQuery(productId)).data;
-  const { state, dispatch } = useCart();
+  const inCart = useCartQuantity(product.id);
+  const { add } = useCartActions();
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
 
-  const inCart = state.lines.find((l) => l.productId === product.id)?.quantity ?? 0;
   const available = product.stock - inCart;
 
   function addToCart() {
-    dispatch({
-      type: 'add',
-      quantity,
-      line: {
+    add(
+      {
         productId: product.id,
         name: product.name,
         priceCents: product.priceCents,
         color: product.color,
         stock: product.stock,
       },
-    });
+      quantity,
+    );
     setAdded(true);
     setQuantity(1);
   }

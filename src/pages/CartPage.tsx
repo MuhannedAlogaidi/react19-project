@@ -1,12 +1,20 @@
-import { useCart } from '@/features/cart/CartContext';
+import {
+  useCartActions,
+  useCartCount,
+  useCartLines,
+  useCartTotal,
+} from '@/features/cart/cartStore';
 import { ProductArt } from '@/features/products/components/ProductArt';
 import { formatPrice } from '@/lib/format';
 import { Link } from 'react-router';
 
 export function CartPage() {
-  const { state, totalCents, count, dispatch } = useCart();
+  const lines = useCartLines();
+  const totalCents = useCartTotal();
+  const count = useCartCount();
+  const { setQuantity, remove, clear } = useCartActions();
 
-  if (state.lines.length === 0) {
+  if (lines.length === 0) {
     return (
       <section className="page empty" aria-labelledby="cart-title">
         <h1 id="cart-title">Your cart</h1>
@@ -22,7 +30,7 @@ export function CartPage() {
     <section className="page" aria-labelledby="cart-title">
       <h1 id="cart-title">Your cart</h1>
       <ul className="lines">
-        {state.lines.map((line) => (
+        {lines.map((line) => (
           <li key={line.productId} className="line">
             <ProductArt name={line.name} color={line.color} size="sm" />
             <div className="line__info">
@@ -36,13 +44,7 @@ export function CartPage() {
               id={`qty-${line.productId}`}
               className="field__input field__input--short"
               value={line.quantity}
-              onChange={(e) =>
-                dispatch({
-                  type: 'setQuantity',
-                  productId: line.productId,
-                  quantity: Number(e.target.value),
-                })
-              }
+              onChange={(e) => setQuantity(line.productId, Number(e.target.value))}
             >
               {Array.from({ length: Math.min(line.stock, 10) }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
@@ -54,7 +56,7 @@ export function CartPage() {
             <button
               type="button"
               className="button button--quiet"
-              onClick={() => dispatch({ type: 'remove', productId: line.productId })}
+              onClick={() => remove(line.productId)}
               aria-label={`Remove ${line.name}`}
             >
               Remove
@@ -68,11 +70,7 @@ export function CartPage() {
           <strong className="price">{formatPrice(totalCents)}</strong>
         </p>
         <div className="form__row">
-          <button
-            type="button"
-            className="button button--quiet"
-            onClick={() => dispatch({ type: 'clear' })}
-          >
+          <button type="button" className="button button--quiet" onClick={clear}>
             Empty cart
           </button>
           <Link to="/checkout" className="button button--primary">
