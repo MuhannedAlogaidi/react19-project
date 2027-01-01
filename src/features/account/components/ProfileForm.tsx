@@ -1,9 +1,7 @@
 import { FormAlert } from '@/components/FormAlert';
 import { TextField } from '@/components/TextField';
-import { useFormAction } from '@/lib/useFormAction';
-import { required } from '@/lib/validation';
-
-const FIELDS = ['name'] as const;
+import { useZodForm } from '@/lib/useZodForm';
+import { ProfileSchema } from '../formSchemas';
 
 interface ProfileFormProps {
   name: string;
@@ -11,28 +9,33 @@ interface ProfileFormProps {
 }
 
 export function ProfileForm({ name, onSubmit }: ProfileFormProps) {
-  const { state, formAction, isPending, formRef } = useFormAction({
-    fields: FIELDS,
-    initialValues: { name },
-    rules: { name: [required('Enter your name.')] },
+  const {
+    form,
+    onSubmit: submit,
+    serverError,
+    succeeded,
+    isPending,
+  } = useZodForm({
+    schema: ProfileSchema,
+    defaultValues: { name },
     submit: onSubmit,
   });
+  const { register, formState } = form;
+
   return (
-    <form ref={formRef} action={formAction} noValidate className="form" aria-busy={isPending}>
-      <FormAlert message={state.formError} />
+    <form onSubmit={submit} noValidate className="form" aria-busy={isPending}>
+      <FormAlert message={serverError} />
       <TextField
-        key={state.attempt}
         label="Name"
-        name="name"
         autoComplete="name"
-        defaultValue={state.values.name}
-        error={state.errors.name}
+        error={formState.errors.name?.message}
+        {...register('name')}
       />
       <div className="form__row">
         <button type="submit" className="button button--primary" disabled={isPending}>
           {isPending ? 'Saving…' : 'Save'}
         </button>
-        {state.succeeded && !isPending ? (
+        {succeeded && !isPending ? (
           <output className="form__ok" aria-live="polite">
             Saved
           </output>
