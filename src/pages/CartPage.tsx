@@ -1,3 +1,5 @@
+import { prefetch } from '@/app/prefetch';
+import { PrefetchLink } from '@/components/PrefetchLink';
 import {
   useCartActions,
   useCartCount,
@@ -73,9 +75,13 @@ export function CartPage() {
           <button type="button" className="button button--quiet" onClick={clear}>
             Empty cart
           </button>
-          <Link to="/checkout" className="button button--primary">
+          <PrefetchLink
+            to="/checkout"
+            className="button button--primary"
+            onIntent={prefetch.checkout}
+          >
             Checkout
-          </Link>
+          </PrefetchLink>
         </div>
       </div>
     </section>

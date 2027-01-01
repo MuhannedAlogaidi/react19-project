@@ -7,11 +7,14 @@ export const productKeys = {
   detail: (id: string) => [...productKeys.all, 'detail', id] as const,
 };
 
-export const productsQuery = (filters: ProductFilters = {}) =>
-  queryOptions({
-    queryKey: productKeys.list(filters),
-    queryFn: ({ signal }) => productsApi.list(filters, signal),
+export const productsQuery = (filters: ProductFilters = {}) => {
+  // One key for "no filter", however it is written.
+  const normal = { q: filters.q ?? '', category: filters.category ?? '' };
+  return queryOptions({
+    queryKey: productKeys.list(normal),
+    queryFn: ({ signal }) => productsApi.list(normal, signal),
   });
+};
 
 export const productQuery = (id: string) =>
   queryOptions({
