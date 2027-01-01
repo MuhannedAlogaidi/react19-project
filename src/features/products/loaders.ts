@@ -16,12 +16,13 @@ export const productsLoader =
   (queryClient: QueryClient) =>
   async ({ request }: LoaderFunctionArgs) => {
     const filters = readProductFilters(request);
-    await queryClient.ensureInfiniteQueryData(productsQuery(filters));
+    // Not awaited: the page opens at once and shows a skeleton until the list arrives.
+    void queryClient.prefetchInfiniteQuery(productsQuery(filters));
     return filters;
   };
 
-export const featuredLoader = (queryClient: QueryClient) => async () => {
-  await queryClient.ensureQueryData(featuredQuery());
+export const featuredLoader = (queryClient: QueryClient) => () => {
+  void queryClient.prefetchQuery(featuredQuery());
   return null;
 };
 

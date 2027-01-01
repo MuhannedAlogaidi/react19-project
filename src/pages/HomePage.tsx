@@ -1,10 +1,22 @@
+import { CardGridSkeleton } from '@/components/Skeletons';
 import { ProductCard } from '@/features/products/components/ProductCard';
 import { featuredQuery } from '@/features/products/queries';
 import { useSuspenseQuery } from '@tanstack/react-query';
+import { Suspense } from 'react';
 import { Link } from 'react-router';
 
-export function HomePage() {
+function Featured() {
   const { data: featured } = useSuspenseQuery(featuredQuery());
+  return (
+    <div className="grid">
+      {featured.map((product) => (
+        <ProductCard key={product.id} product={product} />
+      ))}
+    </div>
+  );
+}
+
+export function HomePage() {
   return (
     <>
       <section className="hero" aria-labelledby="home-title">
@@ -16,11 +28,9 @@ export function HomePage() {
       </section>
       <section aria-labelledby="featured-title">
         <h2 id="featured-title">Featured</h2>
-        <div className="grid">
-          {featured.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <Suspense fallback={<CardGridSkeleton count={4} />}>
+          <Featured />
+        </Suspense>
       </section>
     </>
   );

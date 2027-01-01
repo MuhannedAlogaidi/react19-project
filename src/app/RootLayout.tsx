@@ -1,6 +1,8 @@
 import { PrefetchLink } from '@/components/PrefetchLink';
+import { Toaster } from '@/components/Toaster';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { useCartCount } from '@/features/cart/cartStore';
+import { toast } from '@/features/ui/toastStore';
 import { useQueryClient } from '@tanstack/react-query';
 import { NavLink, Outlet, useNavigate, useNavigation } from 'react-router';
 import { prefetch } from './prefetch';
@@ -15,6 +17,7 @@ export function RootLayout() {
 
   async function handleLogout() {
     await logout();
+    toast('You are signed out.', 'ok');
     navigate('/login', { replace: true });
   }
 
@@ -69,8 +72,9 @@ export function RootLayout() {
         <Outlet />
       </main>
       <footer className="app__footer">
-        <p>V1 · demo store · prices in USD</p>
+        <p>V2 · demo store · prices in USD</p>
       </footer>
+      <Toaster />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { toast } from '@/features/ui/toastStore';
 import { API_ORIGIN, IS_PREVIEW, MOCK_ORIGIN } from './config';
 import { createHttpClient } from './http';
 import { sessionStore } from './session';
@@ -13,5 +14,9 @@ export const api = createHttpClient({
   origin: IS_PREVIEW ? MOCK_ORIGIN : API_ORIGIN,
   fetch: transport,
   getToken: () => sessionStore.read()?.token ?? null,
-  onUnauthorized: () => sessionStore.clear(),
+  onUnauthorized: () => {
+    if (!sessionStore.read()) return;
+    sessionStore.clear();
+    toast('Your session has ended. Please sign in again.', 'error');
+  },
 });

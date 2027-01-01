@@ -3,8 +3,8 @@ import type { QueryClient } from '@tanstack/react-query';
 import { type LoaderFunctionArgs, data } from 'react-router';
 import { orderQuery, ordersQuery } from './queries';
 
-export const ordersLoader = (queryClient: QueryClient) => async () => {
-  await queryClient.ensureQueryData(ordersQuery());
+export const ordersLoader = (queryClient: QueryClient) => () => {
+  void queryClient.prefetchQuery(ordersQuery());
   return null;
 };
 

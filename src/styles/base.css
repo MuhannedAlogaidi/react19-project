@@ -484,3 +484,76 @@ a:focus-visible {
   justify-content: center;
   margin: 24px 0 0;
 }
+
+/* Loading placeholders (V2) */
+.skeleton {
+  display: block;
+  border-radius: 6px;
+  background: var(--surface);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+.skeleton--art {
+  aspect-ratio: 4 / 3;
+}
+.skeleton--title {
+  height: 2rem;
+  width: 40%;
+  margin: 0 0 20px;
+}
+.skeleton--line {
+  height: 1rem;
+  width: 80%;
+  margin-top: 10px;
+}
+.skeleton--short {
+  height: 1rem;
+  width: 35%;
+  margin-top: 8px;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Toasts (V2) */
+.toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  gap: 8px;
+  z-index: 10;
+  max-width: min(360px, calc(100vw - 32px));
+}
+.toast {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.08);
+}
+.toast--ok {
+  border-left-color: var(--ok);
+}
+.toast--error {
+  border-left-color: var(--danger);
+}
+.toast__close {
+  border: 0;
+  background: none;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--muted);
+}

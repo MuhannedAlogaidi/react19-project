@@ -1,12 +1,24 @@
+import { CardGridSkeleton } from '@/components/Skeletons';
 import { VirtualProductGrid } from '@/features/products/components/VirtualProductGrid';
 import type { productsLoader } from '@/features/products/loaders';
 import { productsQuery } from '@/features/products/queries';
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
-import { useCallback } from 'react';
+import { Suspense, useCallback } from 'react';
 import { Form, Link, useLoaderData, useNavigation } from 'react-router';
 
 export function ProductsPage() {
   const { q, category } = useLoaderData<ReturnType<typeof productsLoader>>();
+  return (
+    <section className="page" aria-labelledby="products-title">
+      <h1 id="products-title">Products</h1>
+      <Suspense fallback={<CardGridSkeleton />}>
+        <Catalogue q={q} category={category} />
+      </Suspense>
+    </section>
+  );
+}
+
+function Catalogue({ q, category }: { q: string; category: string }) {
   const { data, hasNextPage, isFetchingNextPage, fetchNextPage } = useSuspenseInfiniteQuery(
     productsQuery({ q, category }),
   );
@@ -23,8 +35,7 @@ export function ProductsPage() {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
-    <section className="page" aria-labelledby="products-title">
-      <h1 id="products-title">Products</h1>
+    <>
       <Form method="get" aria-label="Search products" className="filters" key={`${q}|${category}`}>
         <label className="sr-only" htmlFor="search">
           Search products
@@ -82,6 +93,6 @@ export function ProductsPage() {
           ) : null}
         </>
       )}
-    </section>
+    </>
   );
 }
