@@ -28,6 +28,8 @@ export default defineConfig(({ mode }) => ({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
+    // Browser tests in e2e/ run with Playwright, not here.
+    include: ['src/**/*.test.{ts,tsx}'],
     css: false,
     restoreMocks: true,
     coverage: {
@@ -39,7 +41,8 @@ export default defineConfig(({ mode }) => ({
         'src/**/*.test.{ts,tsx}',
         'src/vite-env.d.ts',
       ],
-      thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
+      // V1 asked for 80%. V2 raises the bar.
+      thresholds: { lines: 95, functions: 95, branches: 88, statements: 95 },
     },
   },
 }));

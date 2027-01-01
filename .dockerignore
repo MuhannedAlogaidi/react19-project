@@ -4,3 +4,7 @@ coverage
 .git
 .env
 .env.*
+dist-e2e
+playwright-report
+test-results
+e2e
