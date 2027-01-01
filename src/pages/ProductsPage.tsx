@@ -1,9 +1,13 @@
 import { ProductCard } from '@/features/products/components/ProductCard';
 import type { productsLoader } from '@/features/products/loaders';
+import { productsQuery } from '@/features/products/queries';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { Form, Link, useLoaderData, useNavigation } from 'react-router';
 
 export function ProductsPage() {
-  const { products, categories, q, category } = useLoaderData<typeof productsLoader>();
+  const { q, category } = useLoaderData<ReturnType<typeof productsLoader>>();
+  const { data } = useSuspenseQuery(productsQuery({ q, category }));
+  const { products, categories } = data;
   const navigation = useNavigation();
   const searching = navigation.location?.pathname === '/products';
 

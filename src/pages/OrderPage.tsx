@@ -1,9 +1,12 @@
 import type { orderLoader } from '@/features/orders/loaders';
+import { orderQuery } from '@/features/orders/queries';
 import { formatDateTime, formatPrice } from '@/lib/format';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link, useLoaderData, useSearchParams } from 'react-router';
 
 export function OrderPage() {
-  const { order } = useLoaderData<typeof orderLoader>();
+  const { orderId } = useLoaderData<ReturnType<typeof orderLoader>>();
+  const { order } = useSuspenseQuery(orderQuery(orderId)).data;
   const [params] = useSearchParams();
   const justPlaced = params.get('placed') === '1';
 

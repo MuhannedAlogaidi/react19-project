@@ -1,9 +1,11 @@
 import { ProductCard } from '@/features/products/components/ProductCard';
-import type { featuredLoader } from '@/features/products/loaders';
-import { Link, useLoaderData } from 'react-router';
+import { productsQuery } from '@/features/products/queries';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Link } from 'react-router';
 
 export function HomePage() {
-  const { featured } = useLoaderData<typeof featuredLoader>();
+  const { data } = useSuspenseQuery(productsQuery());
+  const featured = data.products.filter((p) => p.stock > 0).slice(0, 4);
   return (
     <>
       <section className="hero" aria-labelledby="home-title">

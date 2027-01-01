@@ -1,9 +1,10 @@
-import type { ordersLoader } from '@/features/orders/loaders';
+import { ordersQuery } from '@/features/orders/queries';
 import { formatDateTime, formatPrice } from '@/lib/format';
-import { Link, useLoaderData } from 'react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Link } from 'react-router';
 
 export function OrdersPage() {
-  const { orders } = useLoaderData<typeof ordersLoader>();
+  const { orders } = useSuspenseQuery(ordersQuery()).data;
   return (
     <section className="page" aria-labelledby="orders-title">
       <h1 id="orders-title">Your orders</h1>

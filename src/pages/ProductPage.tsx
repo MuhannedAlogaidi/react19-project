@@ -2,12 +2,15 @@ import { useCart } from '@/features/cart/CartContext';
 import { ProductArt } from '@/features/products/components/ProductArt';
 import { StockBadge } from '@/features/products/components/StockBadge';
 import type { productLoader } from '@/features/products/loaders';
+import { productQuery } from '@/features/products/queries';
 import { formatPrice } from '@/lib/format';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
 
 export function ProductPage() {
-  const { product } = useLoaderData<typeof productLoader>();
+  const { productId } = useLoaderData<ReturnType<typeof productLoader>>();
+  const { product } = useSuspenseQuery(productQuery(productId)).data;
   const { state, dispatch } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);

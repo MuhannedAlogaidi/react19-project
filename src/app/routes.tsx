@@ -12,11 +12,13 @@ import { OrdersPage } from '@/pages/OrdersPage';
 import { ProductPage } from '@/pages/ProductPage';
 import { ProductsPage } from '@/pages/ProductsPage';
 import { RegisterPage } from '@/pages/RegisterPage';
+import type { QueryClient } from '@tanstack/react-query';
 import type { RouteObject } from 'react-router';
 import { RootLayout } from './RootLayout';
 import { RouteError } from './RouteError';
 
-export const routes: RouteObject[] = [
+/** The app's routes. Loaders fill the given query cache before a page shows. */
+export const createRoutes = (queryClient: QueryClient): RouteObject[] => [
   {
     id: 'root',
     path: '/',
@@ -29,9 +31,13 @@ export const routes: RouteObject[] = [
         // Errors in a page show inside the layout, so the header stays.
         ErrorBoundary: RouteError,
         children: [
-          { index: true, loader: featuredLoader, Component: HomePage },
-          { path: 'products', loader: productsLoader, Component: ProductsPage },
-          { path: 'products/:productId', loader: productLoader, Component: ProductPage },
+          { index: true, loader: featuredLoader(queryClient), Component: HomePage },
+          { path: 'products', loader: productsLoader(queryClient), Component: ProductsPage },
+          {
+            path: 'products/:productId',
+            loader: productLoader(queryClient),
+            Component: ProductPage,
+          },
           { path: 'cart', Component: CartPage },
           { path: 'login', loader: redirectIfSignedIn, Component: LoginPage },
           { path: 'register', loader: redirectIfSignedIn, Component: RegisterPage },
@@ -39,8 +45,8 @@ export const routes: RouteObject[] = [
             loader: requireAuth,
             children: [
               { path: 'checkout', Component: CheckoutPage },
-              { path: 'orders', loader: ordersLoader, Component: OrdersPage },
-              { path: 'orders/:orderId', loader: orderLoader, Component: OrderPage },
+              { path: 'orders', loader: ordersLoader(queryClient), Component: OrdersPage },
+              { path: 'orders/:orderId', loader: orderLoader(queryClient), Component: OrderPage },
               { path: 'account', Component: AccountPage },
             ],
           },

@@ -1,7 +1,7 @@
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { useCart } from '@/features/cart/CartContext';
-import { ordersApi } from '@/features/orders/api';
 import { CheckoutForm, type CheckoutFormHandle } from '@/features/orders/components/CheckoutForm';
+import { useCreateOrder } from '@/features/orders/queries';
 import type { Shipping } from '@/features/orders/schemas';
 import { formatPrice } from '@/lib/format';
 import { useEffect, useRef } from 'react';
@@ -12,6 +12,7 @@ export function CheckoutPage() {
   const { state, totalCents, dispatch } = useCart();
   const navigate = useNavigate();
   const formRef = useRef<CheckoutFormHandle>(null);
+  const createOrder = useCreateOrder();
 
   useEffect(() => formRef.current?.focus(), []);
 
@@ -28,7 +29,7 @@ export function CheckoutPage() {
   }
 
   async function placeOrder(shipping: Shipping) {
-    const { order } = await ordersApi.create({
+    const { order } = await createOrder.mutateAsync({
       items: state.lines.map((l) => ({ productId: l.productId, quantity: l.quantity })),
       shipping,
     });
