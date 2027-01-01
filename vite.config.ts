@@ -9,10 +9,10 @@ const previewMeta = (): Plugin => ({
   apply: (_config, { mode }) => mode === 'preview',
   transformIndexHtml: (html) =>
     html
-      .replace('<title>React 19 App</title>', '<title>React 19 V1 preview</title>')
+      .replace('<title>React 19 App</title>', '<title>React 19 V2 preview</title>')
       .replace(
         '</title>',
-        '</title>\n    <meta name="claude:search" content="A preview of a React 19 web app foundation with a sign-in page, a protected dashboard and a demo account. Light, plain placeholder styling with a top navigation bar." />',
+        '</title>\n    <meta name="claude:search" content="A preview of a React 19 demo shop: paged product catalogue, cart, checkout, orders and a demo account. Light, plain styling with a top navigation bar." />',
       ),
 });
 
