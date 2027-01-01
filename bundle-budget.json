@@ -1,0 +1,7 @@
+{
+  "$comment": "Gzip sizes in kB. CI fails when a build goes over any of these.",
+  "entryJs": 140,
+  "largestLazyChunk": 25,
+  "totalJs": 230,
+  "totalCss": 10
+}

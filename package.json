@@ -12,6 +12,7 @@
     "build:preview": "tsc -b && vite build --mode preview",
     "build:e2e": "vite build --mode e2e --outDir dist-e2e",
     "e2e": "playwright test",
+    "check:bundle": "node scripts/check-bundle.mjs dist",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "biome check .",
@@ -29,6 +30,7 @@
     "react-dom": "19.2.9",
     "react-hook-form": "7.95.0",
     "react-router": "7.18.8",
+    "web-vitals": "6.2.3",
     "zod": "4.6.7",
     "zustand": "5.1.1"
   },

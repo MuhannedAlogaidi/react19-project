@@ -23,6 +23,8 @@ async function start() {
       </AppProviders>
     </StrictMode>,
   );
+  const { startWebVitals } = await import('@/lib/vitals');
+  void startWebVitals();
 }
 
 void start();

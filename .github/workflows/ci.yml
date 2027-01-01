@@ -27,6 +27,8 @@ jobs:
         run: npm run test:coverage
       - name: Build
         run: npm run build
+      - name: Bundle size budget
+        run: npm run check:bundle
 
   e2e:
     name: E2E (Playwright)
@@ -41,7 +43,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
-      - name: Run E2E tests (desktop and phone)
+      - name: Run E2E tests and Web Vitals checks (desktop and phone)
         run: npm run e2e
       - name: Keep the report when a test fails
         if: failure()
