@@ -3,9 +3,11 @@ import { API_ORIGIN, MOCK_ORIGIN, USE_PAGE_MOCKS } from './config';
 import { createHttpClient } from './http';
 import { sessionStore } from './session';
 
-// The preview and E2E builds answer from the in-page mock API. The import sits behind
-// a build-time flag, so production bundles never include the mock code.
-const transport = USE_PAGE_MOCKS
+// The preview and E2E builds answer from the in-page mock API. The mode check
+// is written out here (not imported) so the bundler sees it is false in
+// production and leaves the mock chunks out of the build.
+const pageMocks = import.meta.env.MODE === 'preview' || import.meta.env.MODE === 'e2e';
+const transport = pageMocks
   ? async (request: Request) => (await import('@/mocks/mockFetch')).mockFetch(request)
   : (request: Request) => fetch(request);
 
