@@ -1,11 +1,10 @@
 import { ProductCard } from '@/features/products/components/ProductCard';
-import { productsQuery } from '@/features/products/queries';
+import { featuredQuery } from '@/features/products/queries';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 
 export function HomePage() {
-  const { data } = useSuspenseQuery(productsQuery());
-  const featured = data.products.filter((p) => p.stock > 0).slice(0, 4);
+  const { data: featured } = useSuspenseQuery(featuredQuery());
   return (
     <>
       <section className="hero" aria-labelledby="home-title">

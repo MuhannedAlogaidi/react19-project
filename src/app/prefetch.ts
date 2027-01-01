@@ -12,7 +12,7 @@ import { pages } from './pages';
 export const prefetch = {
   products: (queryClient: QueryClient) => {
     void pages.products();
-    void queryClient.prefetchQuery(productsQuery());
+    void queryClient.prefetchInfiniteQuery(productsQuery());
   },
   product: (queryClient: QueryClient, productId: string) => {
     void pages.product();

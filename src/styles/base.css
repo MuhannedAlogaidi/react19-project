@@ -466,3 +466,21 @@ a:focus-visible {
     margin-left: auto;
   }
 }
+
+/* Virtual product list (V2): only rows near the screen are rendered. */
+.vgrid {
+  position: relative;
+}
+.vgrid__row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: grid;
+  gap: 20px;
+}
+.more {
+  display: flex;
+  justify-content: center;
+  margin: 24px 0 0;
+}

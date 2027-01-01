@@ -145,11 +145,11 @@ describe('shop', () => {
   it('searches and filters the catalogue', async () => {
     const { router } = renderApp('/products');
     const user = userEvent.setup();
-    expect(await screen.findByText('8 products')).toBeInTheDocument();
+    expect(await screen.findByText(/^248 products/)).toBeInTheDocument();
 
     await user.selectOptions(screen.getByLabelText('Category'), 'Audio');
     await user.click(screen.getByRole('button', { name: 'Search' }));
-    expect(await screen.findByText('2 products in Audio')).toBeInTheDocument();
+    expect(await screen.findByText(/^62 products in Audio/)).toBeInTheDocument();
     expect(router.state.location.search).toBe('?q=&category=Audio');
 
     await user.type(screen.getByLabelText('Search products', { selector: 'input' }), 'zzz');

@@ -12,13 +12,14 @@ describe('server state cache', () => {
   it('serves a page it has already loaded from the cache', async () => {
     let calls = 0;
     server.events.on('request:start', ({ request }) => {
-      if (new URL(request.url).pathname === '/api/products') calls += 1;
+      const url = new URL(request.url);
+      if (url.pathname === '/api/products' && !url.searchParams.has('page')) calls += 1;
     });
     const { router } = renderApp('/products');
-    expect(await screen.findByText('8 products')).toBeInTheDocument();
+    expect(await screen.findByText(/^248 products/)).toBeInTheDocument();
     await router.navigate('/cart');
     await router.navigate('/products');
-    expect(await screen.findByText('8 products')).toBeInTheDocument();
+    expect(await screen.findByText(/^248 products/)).toBeInTheDocument();
     expect(calls).toBe(1);
     server.events.removeAllListeners();
   });

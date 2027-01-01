@@ -20,6 +20,13 @@ async function jsonBody(request: Request): Promise<Record<string, unknown>> {
   return body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
 }
 
+/** A whole number from the query string, kept between min and max. */
+function clampInt(raw: string | null, fallback: number, min: number, max: number) {
+  const value = Number(raw);
+  if (raw === null || !Number.isInteger(value)) return fallback;
+  return Math.min(Math.max(value, min), max);
+}
+
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 
 // `*/api/...` matches any origin: the dev server, tests and the preview build.
@@ -84,7 +91,17 @@ export const handlers = [
         (!q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)),
     );
     const categories = [...new Set(all.map((p) => p.category))];
-    return HttpResponse.json({ products, categories });
+    const limit = clampInt(url.searchParams.get('limit'), 24, 1, 100);
+    const page = clampInt(url.searchParams.get('page'), 1, 1, Number.MAX_SAFE_INTEGER);
+    const start = (page - 1) * limit;
+    const nextPage = start + limit < products.length ? page + 1 : null;
+    return HttpResponse.json({
+      products: products.slice(start, start + limit),
+      categories,
+      total: products.length,
+      page,
+      nextPage,
+    });
   }),
 
   http.get('*/api/products/:id', ({ params }) => {

@@ -1,7 +1,7 @@
 import { ApiError } from '@/lib/http';
 import type { QueryClient } from '@tanstack/react-query';
 import { type LoaderFunctionArgs, data } from 'react-router';
-import { productQuery, productsQuery } from './queries';
+import { featuredQuery, productQuery, productsQuery } from './queries';
 
 /** Reads the search and category from the address. */
 export function readProductFilters(request: Request) {
@@ -16,12 +16,12 @@ export const productsLoader =
   (queryClient: QueryClient) =>
   async ({ request }: LoaderFunctionArgs) => {
     const filters = readProductFilters(request);
-    await queryClient.ensureQueryData(productsQuery(filters));
+    await queryClient.ensureInfiniteQueryData(productsQuery(filters));
     return filters;
   };
 
 export const featuredLoader = (queryClient: QueryClient) => async () => {
-  await queryClient.ensureQueryData(productsQuery());
+  await queryClient.ensureQueryData(featuredQuery());
   return null;
 };
 

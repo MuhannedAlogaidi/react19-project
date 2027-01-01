@@ -1,15 +1,26 @@
-import { ProductCard } from '@/features/products/components/ProductCard';
+import { VirtualProductGrid } from '@/features/products/components/VirtualProductGrid';
 import type { productsLoader } from '@/features/products/loaders';
 import { productsQuery } from '@/features/products/queries';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
 import { Form, Link, useLoaderData, useNavigation } from 'react-router';
 
 export function ProductsPage() {
   const { q, category } = useLoaderData<ReturnType<typeof productsLoader>>();
-  const { data } = useSuspenseQuery(productsQuery({ q, category }));
-  const { products, categories } = data;
+  const { data, hasNextPage, isFetchingNextPage, fetchNextPage } = useSuspenseInfiniteQuery(
+    productsQuery({ q, category }),
+  );
   const navigation = useNavigation();
   const searching = navigation.location?.pathname === '/products';
+
+  const first = data.pages[0];
+  const total = first?.total ?? 0;
+  const categories = first?.categories ?? [];
+  const products = data.pages.flatMap((page) => page.products);
+
+  const loadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
     <section className="page" aria-labelledby="products-title">
@@ -42,11 +53,12 @@ export function ProductsPage() {
         </button>
       </Form>
       <p className="hint" aria-live="polite">
-        {products.length === 1 ? '1 product' : `${products.length} products`}
+        {total === 1 ? '1 product' : `${total} products`}
         {q ? ` for "${q}"` : ''}
         {category ? ` in ${category}` : ''}
+        {products.length < total ? `, showing ${products.length}` : ''}
       </p>
-      {products.length === 0 ? (
+      {total === 0 ? (
         <div className="empty">
           <p>No products match your search.</p>
           <Link to="/products" className="button">
@@ -54,11 +66,21 @@ export function ProductsPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <>
+          <VirtualProductGrid products={products} onNearEnd={loadMore} />
+          {hasNextPage ? (
+            <p className="more">
+              <button
+                type="button"
+                className="button"
+                onClick={loadMore}
+                disabled={isFetchingNextPage}
+              >
+                {isFetchingNextPage ? 'Loading more…' : 'Load more'}
+              </button>
+            </p>
+          ) : null}
+        </>
       )}
     </section>
   );
